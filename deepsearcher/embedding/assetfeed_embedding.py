@@ -56,7 +56,7 @@ class AssetFeedEmbedding(BaseEmbedding):
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
-            # Cloudflare in front of the API rejects the default python-requests agent.
+            # Identify the client explicitly instead of sending the library default.
             "User-Agent": "deepsearcher-assetfeed-embedding",
         }
         payload = {"model": self.model, "input": input, "input_type": input_type}
