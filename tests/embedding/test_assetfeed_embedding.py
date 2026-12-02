@@ -9,6 +9,7 @@ class TestAssetFeedEmbedding(unittest.TestCase):
         def fake(url, json, headers, timeout):
             payloads.append((url, json, headers))
             resp = MagicMock()
+            resp.ok = True
             resp.json.return_value = {
                 "data": [
                     {"index": i, "embedding": [float(t)] * 1024}
@@ -47,6 +48,13 @@ class TestAssetFeedEmbedding(unittest.TestCase):
             out = emb.embed_documents(texts)
         self.assertEqual([len(p[1]["input"]) for p in payloads], [64, 64, 22])
         self.assertEqual([v[0] for v in out], [float(i) for i in range(150)])
+
+    @patch.dict("os.environ", {"ASSETFEED_API_KEY": "k"}, clear=True)
+    def test_http_error_is_raised_with_status(self):
+        resp = MagicMock(ok=False, status_code=402, text="no credits")
+        with patch("requests.post", return_value=resp):
+            with self.assertRaisesRegex(RuntimeError, "402"):
+                AssetFeedEmbedding().embed_query("x")
 
 
 if __name__ == "__main__":

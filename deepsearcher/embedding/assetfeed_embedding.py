@@ -61,8 +61,14 @@ class AssetFeedEmbedding(BaseEmbedding):
         }
         payload = {"model": self.model, "input": input, "input_type": input_type}
         response = requests.post(ASSETFEED_EMBEDDING_API, json=payload, headers=headers, timeout=60)
-        response.raise_for_status()
+        if not response.ok:
+            # 401 invalid key, 402 out of credits, 429 rate limited.
+            raise RuntimeError(
+                f"AssetFeed embedding failed ({response.status_code}): {response.text}"
+            )
         result = sorted(response.json()["data"], key=lambda x: x["index"])
+        if len(result) != len(input):
+            raise RuntimeError(f"AssetFeed returned {len(result)} vectors for {len(input)} inputs")
         return [res["embedding"] for res in result]
 
     @property
