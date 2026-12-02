@@ -101,6 +101,11 @@ provide_settings:
 #      model: "baai/bge-m3"
 ##      api_key: "sk_xxxxxx"  # Uncomment to override the `NOVITA_API_KEY` set in the environment variable
 
+#    provider: "AssetFeedEmbedding"
+#    config:
+#      model: "assetfeed/assetfeed-embed-v1"
+##      api_key: ""  # Uncomment to override the `ASSETFEED_API_KEY` set in the environment variable
+
     # provider: "SentenceTransformerEmbedding"
     # config:
     #   model: "BAAI/bge-large-zh-v1.5"

@@ -26,6 +26,7 @@ Support for various embedding models to convert text into vector representations
 | **[Novita AI](https://novita.ai/docs/api-reference/model-apis-llm-create-embeddings)** | `NOVITA_API_KEY` | Rich model selection |
 | **[IBM watsonx.ai](https://www.ibm.com/products/watsonx-ai/foundation-models#ibmembedding)** | `WATSONX_APIKEY`, `WATSONX_URL`, `WATSONX_PROJECT_ID` | IBM's Enterprise AI platform |
 | **[Jiekou.AI](https://jiekou.ai/?utm_source=github_deep-searcher)** | `JIEKOU_API_KEY` | Jiekou.AI's embedding models |
+| **[AssetFeed](https://assetfeed.com/models/embeddings)** | `ASSETFEED_API_KEY` | 1024-dimension embeddings, query and document input types |
 
 ## 🧠 Large Language Models {#llm-support}
 

@@ -1,3 +1,4 @@
+from .assetfeed_embedding import AssetFeedEmbedding
 from .bedrock_embedding import BedrockEmbedding
 from .fastembed_embdding import FastEmbedEmbedding
 from .gemini_embedding import GeminiEmbedding
@@ -30,4 +31,5 @@ __all__ = [
     "SentenceTransformerEmbedding",
     "WatsonXEmbedding",
     "JiekouAIEmbedding",
+    "AssetFeedEmbedding",
 ]

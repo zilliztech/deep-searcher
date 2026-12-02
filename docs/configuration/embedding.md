@@ -23,6 +23,7 @@ config.set_provider_config("embedding", "(EmbeddingModelName)", "(Arguments dict
 | **SiliconflowEmbedding** | Siliconflow's models | Enterprise support |
 | **VolcengineEmbedding** | Volcengine embedding | High throughput |
 | **NovitaEmbedding** | Novita AI embedding | Cost-effective |
+| **AssetFeedEmbedding** | AssetFeed embedding | 1024 dimensions, query and document input types |
 | **SentenceTransformerEmbedding** | Sentence Transfomer Embedding | Self-hosted option |
 | **IBM watsonx.ai** | Various options | IBM's Enterprise AI platform |
 | **JiekouAIEmbedding** | Jiekou.AI embedding | High quality, cost-effective |
@@ -69,6 +70,13 @@ config.set_provider_config("embedding", "VoyageEmbedding", {"model": "voyage-3"}
     config.set_provider_config("embedding", "NovitaEmbedding", {"model": "baai/bge-m3"})
     ```
     *Requires `NOVITA_API_KEY` environment variable*
+
+??? example "AssetFeed"
+
+    ```python
+    config.set_provider_config("embedding", "AssetFeedEmbedding", {"model": "assetfeed/assetfeed-embed-v1"})
+    ```
+    *Requires `ASSETFEED_API_KEY` environment variable. Vectors have 1024 dimensions; requests carry at most 64 texts. Model page: https://assetfeed.com/models/embeddings*
 
 ??? example "Siliconflow"
 
