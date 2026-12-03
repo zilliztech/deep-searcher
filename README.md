@@ -422,7 +422,7 @@ result = query("Write a report about xxx.") # Your question here
 
 #### Web Crawler Configuration
 <pre><code>config.set_provider_config("web_crawler", "(WebCrawlerName)", "(Arguments dict)")</code></pre>
-<p>The "WebCrawlerName" can be one of the following: ["FireCrawlCrawler", "Crawl4AICrawler", "JinaCrawler"]</p>
+<p>The "WebCrawlerName" can be one of the following: ["FireCrawlCrawler", "Crawl4AICrawler", "JinaCrawler", "SpecStreamCrawler"]</p>
 <p> The "Arguments dict" is a dictionary that contains the necessary arguments for the Web Crawler class.</p>
 
 <details>
@@ -451,6 +451,13 @@ result = query("Write a report about xxx.") # Your question here
     <pre><code>config.set_provider_config("web_crawler", "DoclingCrawler", {})</code></pre>
     <p> Currently supported file types: please refer to the Docling documentation: https://docling-project.github.io/docling/usage/supported_formats/#supported-output-formats </p>
     <p> You need to install docling before running, execute: <code>pip install docling</code>. More details about Docling: https://docling-project.github.io/docling/ </p>
+</details>
+
+<details>
+  <summary>Example (SpecStream)</summary>
+    <p> Make sure you have prepared your SpecStream API KEY as an env variable <code>SPECSTREAM_API_KEY</code>. You can get a key at https://specstream.ai/signup?src=deep-searcher </p>
+    <pre><code>config.set_provider_config("web_crawler", "SpecStreamCrawler", {})</code></pre>
+    <p> More details about the SpecStream Extract API: https://specstream.ai/extract-api </p>
 </details>
 
 
@@ -585,6 +592,7 @@ nest_asyncio.apply()
 - Web Crawler
   - [FireCrawl](https://docs.firecrawl.dev/introduction) (`FIRECRAWL_API_KEY` env variable required)
   - [Jina Reader](https://jina.ai/reader/) (`JINA_API_TOKEN` env variable required)
+  - [SpecStream](https://specstream.ai/extract-api) (`SPECSTREAM_API_KEY` env variable required)
   - [Crawl4AI](https://docs.crawl4ai.com/) (You should run command `crawl4ai-setup` for the first time)
 
 ### 🔹 Vector Database Support

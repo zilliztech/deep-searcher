@@ -16,6 +16,7 @@ config.set_provider_config("web_crawler", "(WebCrawlerName)", "(Arguments dict)"
 | **Crawl4AICrawler** | Browser automation crawler | Full JavaScript support |
 | **JinaCrawler** | Content extraction service | High accuracy parsing |
 | **DoclingCrawler** | Doc processing with crawling | Multiple format support |
+| **SpecStreamCrawler** | Page extraction API | Up to 20 URLs per request |
 
 ## 🔍 Web Crawler Options
 
@@ -95,3 +96,21 @@ config.set_provider_config("web_crawler", "DoclingCrawler", {})
        pip install docling
        ```
     2. For information on supported formats, see the [Docling documentation](https://docling-project.github.io/docling/usage/supported_formats/#supported-output-formats) 
+
+### SpecStream
+
+[SpecStream](https://specstream.ai/extract-api) provides an Extract API that returns the main text of web pages and documents (PDF, Word, Excel) without menus, footers and ads.
+
+```python
+config.set_provider_config("web_crawler", "SpecStreamCrawler", {})
+```
+
+??? tip "Setup Instructions"
+
+    1. Get a SpecStream API key at [specstream.ai](https://specstream.ai/signup?src=deep-searcher)
+    2. Set the API key as an environment variable:
+       ```bash
+       export SPECSTREAM_API_KEY="your_api_key"
+       ```
+    3. Optional settings: `format` (`"markdown"` by default, or `"text"` or `"html"`) and `timeout` in seconds, for example `{"format": "text"}`
+    4. For more information, see the [SpecStream Extract API documentation](https://specstream.ai/extract-api)

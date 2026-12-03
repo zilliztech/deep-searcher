@@ -143,6 +143,9 @@ provide_settings:
     #    provider: "DoclingCrawler"
     #    config: {}
 
+    #    provider: "SpecStreamCrawler"
+    #    config: {} # Requires SPECSTREAM_API_KEY. Optional: format ("markdown", "text" or "html"), timeout
+
   vector_db:
     provider: "Milvus"
     config:
