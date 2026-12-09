@@ -1,6 +1,25 @@
 import argparse
 from typing import Dict, List, Union
 
+
+def _str2bool(value: str) -> bool:
+    """Parse a CLI boolean from an explicit string.
+
+    ``argparse`` applies ``type`` to the raw string, so ``type=bool`` treats any
+    non-empty string (including ``"false"`` and ``"0"``) as ``True``. Accept only
+    well-known truthy/falsy spellings and fail loudly on anything else.
+    """
+    if isinstance(value, bool):
+        return value
+    normalized = value.strip().lower()
+    if normalized in ("true", "yes", "1", "on"):
+        return True
+    if normalized in ("false", "no", "0", "off"):
+        return False
+    raise argparse.ArgumentTypeError(
+        "expected a boolean value (true/false, yes/no, 1/0, on/off), got %r" % value
+    )
+
 import uvicorn
 from fastapi import Body, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -194,7 +213,10 @@ def perform_query(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="FastAPI Server")
-    parser.add_argument("--enable-cors", type=bool, default=False, help="Enable CORS support")
+    parser.add_argument(
+        "--enable-cors", type=_str2bool, default=False,
+        help="Enable CORS support (accepts true/false, yes/no, 1/0, on/off)",
+    )
     args = parser.parse_args()
     if args.enable_cors:
         app.add_middleware(
