@@ -492,7 +492,7 @@ deepsearcher query --help
 
 #### Configure modules
 
-You can configure all arguments by modifying [config.yaml](./config.yaml) to set up your system with default modules.
+You can configure all arguments by modifying [config.yaml](deepsearcher/config.yaml) to set up your system with default modules.
 For example, set your `OPENAI_API_KEY` in the `llm` section of the YAML file.
 
 #### Start service
