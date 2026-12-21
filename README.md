@@ -422,8 +422,14 @@ result = query("Write a report about xxx.") # Your question here
 
 #### Web Crawler Configuration
 <pre><code>config.set_provider_config("web_crawler", "(WebCrawlerName)", "(Arguments dict)")</code></pre>
-<p>The "WebCrawlerName" can be one of the following: ["FireCrawlCrawler", "Crawl4AICrawler", "JinaCrawler"]</p>
+<p>The "WebCrawlerName" can be one of the following: ["FireCrawlCrawler", "Crawl4AICrawler", "JinaCrawler", "ContextDevCrawler"]</p>
 <p> The "Arguments dict" is a dictionary that contains the necessary arguments for the Web Crawler class.</p>
+
+<details>
+  <summary>Example (Context.dev)</summary>
+    <p>Set <code>CONTEXT_API_KEY</code> in your environment. Each public HTTPS URL is sent to Context.dev for Markdown extraction. See the <a href="docs/configuration/web_crawler.md#contextdev">single-page example</a>.</p>
+    <pre><code>config.set_provider_config("web_crawler", "ContextDevCrawler", {})</code></pre>
+</details>
 
 <details>
   <summary>Example (FireCrawl)</summary>
