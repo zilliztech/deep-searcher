@@ -18,7 +18,7 @@ class TestJiekouAIEmbedding(unittest.TestCase):
         self.mock_response = MagicMock()
         self.mock_response.json.return_value = {
             'data': [
-                {'index': 0, 'embedding': [0.1] * 1024}  # baai/bge-m3 has 1024 dimensions
+                {'index': 0, 'embedding': [0.1] * 1024}
             ]
         }
         self.mock_response.raise_for_status = MagicMock()
@@ -35,7 +35,7 @@ class TestJiekouAIEmbedding(unittest.TestCase):
         embedding = JiekouAIEmbedding()
         
         # Check attributes
-        self.assertEqual(embedding.model, 'baai/bge-m3')
+        self.assertEqual(embedding.model, 'qwen/qwen3-embedding-8b')
         self.assertEqual(embedding.api_key, 'fake-api-key')
         self.assertEqual(embedding.batch_size, 32)
     
@@ -90,7 +90,7 @@ class TestJiekouAIEmbedding(unittest.TestCase):
             'POST',
             'https://api.jiekou.ai/openai/v1/embeddings',
             json={
-                'model': 'baai/bge-m3',
+                'model': 'qwen/qwen3-embedding-8b',
                 'input': [query]
             },
             headers={
@@ -104,9 +104,8 @@ class TestJiekouAIEmbedding(unittest.TestCase):
     
     @patch.dict('os.environ', {'JIEKOU_API_KEY': 'fake-api-key'}, clear=True)
     def test_embed_documents(self):
-        """Test embedding multiple documents."""
-        # Create the embedder
-        embedding = JiekouAIEmbedding()
+        """An explicit model also applies to document requests."""
+        embedding = JiekouAIEmbedding(model='baai/bge-m3')
         
         # Create test documents
         texts = ["text 1", "text 2", "text 3"]
@@ -168,8 +167,11 @@ class TestJiekouAIEmbedding(unittest.TestCase):
         # Call the method
         results = embedding.embed_documents(texts)
         
-        # Check that request was called multiple times
-        self.assertTrue(self.mock_request.call_count > 1)
+        requests = [call.kwargs['json'] for call in self.mock_request.call_args_list]
+        self.assertEqual(requests, [
+            {'model': 'qwen/qwen3-embedding-8b', 'input': texts[:32]},
+            {'model': 'qwen/qwen3-embedding-8b', 'input': texts[32:]},
+        ])
         
         # Check the results
         self.assertEqual(len(results), 50)
@@ -182,7 +184,6 @@ class TestJiekouAIEmbedding(unittest.TestCase):
         # Create the embedder
         embedding = JiekouAIEmbedding()
         
-        # For baai/bge-m3
         self.assertEqual(embedding.dimension, 1024)
 
 
