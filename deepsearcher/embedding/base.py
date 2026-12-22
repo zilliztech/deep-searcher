@@ -54,12 +54,22 @@ class BaseEmbedding:
 
         Returns:
             The input list of Chunk objects, updated with embeddings.
+
+        Raises:
+            ValueError: If batch_size is not positive or a batch returns the wrong number of vectors.
         """
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
+
         texts = [chunk.text for chunk in chunks]
         batch_texts = [texts[i : i + batch_size] for i in range(0, len(texts), batch_size)]
         embeddings = []
         for batch_text in tqdm(batch_texts, desc="Embedding chunks"):
             batch_embeddings = self.embed_documents(batch_text)
+            if len(batch_embeddings) != len(batch_text):
+                raise ValueError(
+                    f"Received {len(batch_embeddings)} embeddings for {len(batch_text)} texts"
+                )
             embeddings.extend(batch_embeddings)
         for chunk, embedding in zip(chunks, embeddings):
             chunk.embedding = embedding
