@@ -228,11 +228,12 @@ class TestOpenAIEmbedding(unittest.TestCase):
         mock_data_items = []
         for i in range(3):
             mock_data_item = MagicMock()
+            mock_data_item.index = i
             mock_data_item.embedding = [0.1 * (i + 1)] * 1536
             mock_data_items.append(mock_data_item)
         
         mock_response = MagicMock()
-        mock_response.data = mock_data_items
+        mock_response.data = list(reversed(mock_data_items))
         self.mock_embeddings.create.return_value = mock_response
         
         # Call the method
@@ -250,6 +251,25 @@ class TestOpenAIEmbedding(unittest.TestCase):
         for i, result in enumerate(results):
             self.assertEqual(result, [0.1 * (i + 1)] * 1536)
     
+    @patch.dict('os.environ', {'OPENAI_API_KEY': 'fake-api-key'}, clear=True)
+    def test_unindexed_embeddings_keep_response_order(self):
+        embedding = OpenAIEmbedding()
+        self.mock_response.data = [
+            MagicMock(index=None, embedding=[1.0]),
+            MagicMock(index=None, embedding=[2.0]),
+        ]
+        self.assertEqual(embedding.embed_documents(["first", "second"]), [[1.0], [2.0]])
+
+    @patch.dict('os.environ', {'OPENAI_API_KEY': 'fake-api-key'}, clear=True)
+    def test_duplicate_indices_are_rejected(self):
+        embedding = OpenAIEmbedding()
+        self.mock_response.data = [
+            MagicMock(index=0, embedding=[1.0]),
+            MagicMock(index=0, embedding=[2.0]),
+        ]
+        with self.assertRaisesRegex(ValueError, "indices"):
+            embedding.embed_documents(["first", "second"])
+
     @patch.dict('os.environ', {'OPENAI_API_KEY': 'fake-api-key'}, clear=True)
     def test_dimension_property(self):
         """Test the dimension property."""

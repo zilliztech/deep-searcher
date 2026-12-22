@@ -108,11 +108,12 @@ class TestGLMEmbedding(unittest.TestCase):
         mock_data_items = []
         for i in range(3):
             mock_data_item = MagicMock()
+            mock_data_item.index = i
             mock_data_item.embedding = [0.1 * (i + 1)] * 2048
             mock_data_items.append(mock_data_item)
         
         mock_response = MagicMock()
-        mock_response.data = mock_data_items
+        mock_response.data = list(reversed(mock_data_items))
         self.mock_embeddings.create.return_value = mock_response
         
         # Call the method

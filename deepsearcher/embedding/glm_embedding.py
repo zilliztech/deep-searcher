@@ -1,7 +1,7 @@
 import os
 from typing import List
 
-from deepsearcher.embedding.base import BaseEmbedding
+from deepsearcher.embedding.base import BaseEmbedding, _ordered_embeddings
 
 GLM_MODEL_DIM_MAP = {
     "embedding-3": 2048,
@@ -41,8 +41,7 @@ class GLMEmbedding(BaseEmbedding):
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         res = self.client.embeddings.create(input=texts, model=self.model)
-        res = [r.embedding for r in res.data]
-        return res
+        return _ordered_embeddings(res.data)
 
     @property
     def dimension(self) -> int:

@@ -23,6 +23,24 @@ class ConcreteEmbedding(BaseEmbedding):
 
 class TestBaseEmbedding(unittest.TestCase):
     """Tests for the BaseEmbedding base class."""
+
+    def test_wrong_batch_length_leaves_all_chunks_unchanged(self):
+        for batches in (
+            [[[1.0]], [[3.0]]],
+            [[[1.0], [2.0]], [[3.0], [4.0]]],
+        ):
+            with self.subTest(batches=batches):
+                chunks = [Chunk(text=str(i), reference="doc", embedding=[0.0]) for i in range(3)]
+                embedding = ConcreteEmbedding()
+                with patch.object(embedding, "embed_documents", side_effect=batches):
+                    with self.assertRaisesRegex(ValueError, "embeddings"):
+                        embedding.embed_chunks(chunks, batch_size=2)
+                self.assertEqual([chunk.embedding for chunk in chunks], [[0.0]] * 3)
+
+    def test_nonpositive_batch_size(self):
+        for size in (0, -1):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "batch_size"):
+                ConcreteEmbedding().embed_chunks([Chunk(text="one", reference="doc")], size)
     
     @patch.dict('os.environ', {}, clear=True)
     def test_embed_query(self):

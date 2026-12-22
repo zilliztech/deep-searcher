@@ -5,6 +5,17 @@ from tqdm import tqdm
 from deepsearcher.loader.splitter import Chunk
 
 
+def _ordered_embeddings(data: List) -> List[List[float]]:
+    """Restore input order for SDKs returning indexed embedding objects."""
+    indices = [getattr(item, "index", None) for item in data]
+    if all(index is None for index in indices):
+        # Some compatible endpoints return only the vectors, already in input order.
+        return [item.embedding for item in data]
+    if set(indices) != set(range(len(data))):
+        raise ValueError("Embedding indices must cover each input position exactly once")
+    return [item.embedding for item in sorted(data, key=lambda item: item.index)]
+
+
 class BaseEmbedding:
     """
     Abstract base class for embedding model implementations.
@@ -54,12 +65,22 @@ class BaseEmbedding:
 
         Returns:
             The input list of Chunk objects, updated with embeddings.
+
+        Raises:
+            ValueError: If batch_size is not positive or a batch returns the wrong number of vectors.
         """
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
+
         texts = [chunk.text for chunk in chunks]
         batch_texts = [texts[i : i + batch_size] for i in range(0, len(texts), batch_size)]
         embeddings = []
         for batch_text in tqdm(batch_texts, desc="Embedding chunks"):
             batch_embeddings = self.embed_documents(batch_text)
+            if len(batch_embeddings) != len(batch_text):
+                raise ValueError(
+                    f"Received {len(batch_embeddings)} embeddings for {len(batch_text)} texts"
+                )
             embeddings.extend(batch_embeddings)
         for chunk, embedding in zip(chunks, embeddings):
             chunk.embedding = embedding
