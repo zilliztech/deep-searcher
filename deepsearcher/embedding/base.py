@@ -5,6 +5,17 @@ from tqdm import tqdm
 from deepsearcher.loader.splitter import Chunk
 
 
+def _ordered_embeddings(data: List) -> List[List[float]]:
+    """Restore input order for SDKs returning indexed embedding objects."""
+    indices = [getattr(item, "index", None) for item in data]
+    if all(index is None for index in indices):
+        # Some compatible endpoints return only the vectors, already in input order.
+        return [item.embedding for item in data]
+    if set(indices) != set(range(len(data))):
+        raise ValueError("Embedding indices must cover each input position exactly once")
+    return [item.embedding for item in sorted(data, key=lambda item: item.index)]
+
+
 class BaseEmbedding:
     """
     Abstract base class for embedding model implementations.

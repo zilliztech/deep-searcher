@@ -3,7 +3,7 @@ from typing import List
 
 from openai._types import NOT_GIVEN
 
-from deepsearcher.embedding.base import BaseEmbedding
+from deepsearcher.embedding.base import BaseEmbedding, _ordered_embeddings
 
 OPENAI_MODEL_DIM_MAP = {
     "text-embedding-ada-002": 1536,
@@ -140,7 +140,7 @@ class OpenAIEmbedding(BaseEmbedding):
                 input=texts, model=self.model, dimensions=self._get_dim()
             )
 
-        return [r.embedding for r in response.data]
+        return _ordered_embeddings(response.data)
 
     @property
     def dimension(self) -> int:
