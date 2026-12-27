@@ -76,7 +76,8 @@ class MilvusEmbedding(BaseEmbedding):
         Returns:
             List[float]: A list of floats representing the embedding vector.
         """
-        return self.model.encode_queries([text])[0]
+        embedding = self.model.encode_queries([text])[0]
+        return embedding.tolist() if isinstance(embedding, np.ndarray) else embedding
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         """
@@ -91,6 +92,9 @@ class MilvusEmbedding(BaseEmbedding):
         Note:
             This method handles conversion from numpy arrays to lists if needed.
         """
+        if not texts:
+            return []
+
         embeddings = self.model.encode_documents(texts)
         if isinstance(embeddings[0], np.ndarray):
             return [embedding.tolist() for embedding in embeddings]

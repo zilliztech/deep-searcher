@@ -90,6 +90,24 @@ class TestMilvusEmbedding(unittest.TestCase):
         np.testing.assert_array_almost_equal(result, expected)
     
     @patch.dict('os.environ', {}, clear=True)
+    def test_embedding_output_types(self):
+        embedding = MilvusEmbedding()
+        for vector in ([0.5, 0.25], np.array([0.5, 0.25], dtype=np.float32)):
+            with self.subTest(vector_type=type(vector)):
+                self.mock_default_embedding.encode_queries.return_value = [vector]
+                self.mock_default_embedding.encode_documents.return_value = [vector]
+                query = embedding.embed_query("same")
+                document = embedding.embed_documents(["same"])[0]
+                self.assertIsInstance(query, list)
+                self.assertEqual(query, document)
+
+    def test_empty_batch_does_not_call_the_model(self):
+        embedding = MilvusEmbedding()
+        self.mock_default_embedding.encode_documents.return_value = []
+        self.assertEqual(embedding.embed_documents([]), [])
+        self.mock_default_embedding.encode_documents.assert_not_called()
+
+    @patch.dict('os.environ', {}, clear=True)
     def test_embed_documents(self):
         """Test embedding multiple documents."""
         embedding = MilvusEmbedding()
