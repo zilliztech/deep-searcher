@@ -168,6 +168,34 @@ class TestQdrant(unittest.TestCase):
             for result in results:
                 self.assertIsInstance(result, self.RetrievalResult)
 
+    def test_search_passes_query_controls_without_agent_kwargs(self):
+        client = self.mock_qdrant.QdrantClient.return_value
+        client.query_points.return_value.points = []
+        db = self.Qdrant(default_collection="notes")
+        vector = [0.0, 1.0]
+        query_filter = {"must": [{"key": "metadata.year", "match": {"value": 2026}}]}
+
+        db.search_data(
+            None,
+            vector,
+            top_k=2,
+            query_filter=query_filter,
+            score_threshold=0.0,
+            offset=3,
+            query_text="agent side input",
+        )
+
+        client.query_points.assert_called_once_with(
+            collection_name="notes",
+            query=vector,
+            limit=2,
+            query_filter=query_filter,
+            score_threshold=0.0,
+            offset=3,
+            with_payload=True,
+            with_vectors=True,
+        )
+
     @patch('qdrant_client.QdrantClient')
     def test_clear_collection(self, mock_client_class):
         """Test clearing collection."""
