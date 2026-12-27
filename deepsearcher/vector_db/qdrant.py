@@ -219,18 +219,25 @@ class Qdrant(BaseVectorDB):
             vector (Union[np.array, List[float]]): Query vector for similarity search.
             top_k (int, optional): Number of results to return. Defaults to 5.
             *args: Variable length argument list.
-            **kwargs: Arbitrary keyword arguments.
+            **kwargs: Optional Qdrant query_filter, score_threshold and offset.
+                Extra agent inputs such as query_text are ignored.
 
         Returns:
             List[RetrievalResult]: List of retrieval results containing similar vectors.
         """
         try:
+            options = {
+                key: kwargs[key]
+                for key in ("query_filter", "score_threshold", "offset")
+                if key in kwargs
+            }
             results = self.client.query_points(
                 collection_name=collection or self.default_collection,
                 query=vector,
                 limit=top_k,
                 with_payload=True,
                 with_vectors=True,
+                **options,
             ).points
 
             return [
