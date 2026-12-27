@@ -1,5 +1,5 @@
 import os
-from typing import List
+from typing import List, Union
 
 from deepsearcher.embedding.base import BaseEmbedding
 
@@ -59,7 +59,7 @@ class GeminiEmbedding(BaseEmbedding):
         """
         return self.dim
 
-    def _embed_content(self, texts: List[str]):
+    def _embed_content(self, texts: Union[str, List[str]]):
         """
         Embed a list of content texts.
 
@@ -88,8 +88,7 @@ class GeminiEmbedding(BaseEmbedding):
         Returns:
             List[float]: A list of floats representing the embedding vector.
         """
-        # make sure the text is one string
-        if len(text) != 1:
+        if not isinstance(text, str):
             text = " ".join(text)
         result = self._embed_content(text)
         # embedding = [r.values for r in result]
