@@ -117,6 +117,16 @@ class TestGeminiEmbedding(unittest.TestCase):
         self.assertEqual(result, [0.1] * 768)
     
     @patch.dict('os.environ', {}, clear=True)
+    def test_query_preserves_document_text(self):
+        embedding = GeminiEmbedding()
+        for query in ["北京天气", "term  with  spaces", "line one\nline two", "café"]:
+            with self.subTest(query=query):
+                embedding.embed_documents([query])
+                document = self.mock_client.models.embed_content.call_args.kwargs["contents"][0]
+                embedding.embed_query(query)
+                self.assertEqual(self.mock_client.models.embed_content.call_args.kwargs["contents"], document)
+
+    @patch.dict('os.environ', {}, clear=True)
     def test_embed_query_multi_char(self):
         """Test embedding a multi-character query."""
         # Create instance to test
@@ -129,9 +139,9 @@ class TestGeminiEmbedding(unittest.TestCase):
         self.mock_client.models.embed_content.assert_called_once()
         call_args = self.mock_client.models.embed_content.call_args
         
-        # For multi-character string, it should be joined with spaces
+        # Query text must match the document text sent to the same provider.
         self.assertEqual(call_args[1]["model"], "text-embedding-004")
-        self.assertEqual(call_args[1]["contents"], "t e s t   q u e r y")
+        self.assertEqual(call_args[1]["contents"], query)
         
         # Check result
         self.assertEqual(len(result), 768)
